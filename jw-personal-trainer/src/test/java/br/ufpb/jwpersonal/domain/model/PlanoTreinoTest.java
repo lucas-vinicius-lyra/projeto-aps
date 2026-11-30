@@ -119,6 +119,44 @@ class PlanoTreinoTest {
     }
 
     @Test
+    void naoPermiteRepublicarVersaoArquivada() {
+
+        // Prepara e publica a primeira versão.
+        plano.versaoPorNumero(1)
+                .adicionarTreino(criarTreino("Treino A"));
+
+        plano.publicar(1);
+
+        // Cria uma revisão e publica a segunda versão.
+        plano.iniciarRevisao();
+
+        plano.versaoPorNumero(2)
+                .adicionarTreino(criarTreino("Treino B"));
+
+        plano.publicar(2);
+
+        // Recupera a primeira versão, que agora está arquivada.
+        VersaoPlano versaoArquivada = plano.versaoPorNumero(1);
+
+        assertEquals(
+                EstadoVersao.ARQUIVADA,
+                versaoArquivada.getEstado()
+        );
+
+        // Verifica se o sistema rejeita a transição ARQUIVADA -> PUBLICADA.
+        assertThrows(
+                TransicaoInvalidaException.class,
+                versaoArquivada::publicar
+        );
+
+        // Confirma que o estado continua ARQUIVADA após a tentativa.
+        assertEquals(
+                EstadoVersao.ARQUIVADA,
+                versaoArquivada.getEstado()
+        );
+    }
+
+    @Test
     void impedeCorrecaoSeExistirExecucao() {
         VersaoPlano versao = plano.versaoPorNumero(1);
 
